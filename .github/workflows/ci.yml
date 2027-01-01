@@ -27,8 +27,10 @@ jobs:
       - name: Generar estructura nativa Android
         run: |
           flutter create --project-name galeria_tv_pro --platforms=android .
-          mkdir -p android/app/src/main
-          cp -f AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 34/g' android/app/build.gradle
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"\/>\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"\/>\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"\/>\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"\/>\n    <uses-feature android:name="android.software.leanback" android:required="false"\/>\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false"\/>\n    <application android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="true"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="galeria_tv_pro"/android:label="Galeria TV Pro"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android.intent.category.LAUNCHER"\/>/android.intent.category.LAUNCHER"\/>\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER"\/>/g' android/app/src/main/AndroidManifest.xml
 
       - name: Obtener dependencias
         run: flutter pub get
