@@ -1,25 +1,43 @@
-name: galeria_tv_pro
-description: Galeria multimedia offline y receptor Wi-Fi para Android TV Box.
-publish_to: 'none'
-version: 1.0.0+1
+name: Build Galeria TV Pro APK
 
-environment:
-  sdk: '>=3.2.0 <4.0.0'
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-dependencies:
-  flutter:
-    sdk: flutter
-  permission_handler: ^11.3.1
-  path_provider: ^2.1.4
-  video_player: ^2.9.1
-  network_info_plus: ^6.0.1
-  qr_flutter: ^4.1.0
-  mime: ^1.0.5
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-flutter:
-  uses-material-design: true
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: Generar estructura nativa Android
+        run: |
+          flutter create --project-name galeria_tv_pro --platforms=android .
+          mkdir -p android/app/src/main
+          cp -f AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
+      - name: Obtener dependencias
+        run: flutter pub get
+
+      - name: Compilar APK Release
+        run: flutter build apk --release --target-platform android-arm,android-arm64
+
+      - name: Subir APK generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: GaleriaTVPro-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
